@@ -24,6 +24,36 @@ const guarantees = [
 ];
 
 export default function Home() {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    const body = {
+      name: formData.get("name"),
+      email: formData.get("email"),
+      phone: formData.get("phone"),
+      requirements: formData.get("requirements"),
+    };
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (res.ok) {
+        alert("Your inquiry has been sent successfully! We'll get back to you soon.");
+        form.reset();
+      } else {
+        alert("Something went wrong. Please try again later.");
+      }
+    } catch {
+      alert("Network error. Please check your connection and try again.");
+    }
+  }
+
   return (
     <>
     <section className="relative min-h-screen flex items-center justify-center bg-slate-900 text-white overflow-hidden">
@@ -121,9 +151,7 @@ export default function Home() {
         </div>
 
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-          }}
+          onSubmit={handleSubmit}
           className="space-y-6"
         >
           {/* Name & Email row */}
